@@ -1,0 +1,534 @@
+/* ================================================================
+   UNIPLAN DESIGN SYSTEM — v2 "Frame" redesign
+   ================================================================
+   This replaces the earlier ink-navy/wine design entirely, based
+   on a reference dashboard: a vivid indigo "frame" shell with a
+   floating white/pale-lavender content panel inside it, bold
+   rounded sans-serif type, pill-shaped buttons, and two playful
+   colored "promo tile" cards for quick actions.
+
+   IMPORTANT: every class name from the old stylesheet is KEPT
+   (.card, .btn, .badge, .sidebar, .main, etc.) - only how they
+   LOOK changed. That means Subjects, Tasks, Study Sessions, Notes,
+   and Progress all pick up this new look automatically without
+   any of their Blade files needing to change.
+   ================================================================ */
+
+
+/* ================================================================
+   1. DESIGN TOKENS
+   ================================================================ */
+:root {
+  /* ---- Brand / frame ---- */
+  --primary:       #6D4CE0; /* indigo-violet - sidebar, frame, brand */
+  --primary-dark:  #5A3BC4; /* hover state */
+  --primary-light: #8467E8; /* lighter tint, used sparingly */
+  --primary-bg:    #EFEAFD; /* pale tint of primary, for soft highlights */
+
+  /* ---- Neutrals ---- */
+  --surface:      #FFFFFF; /* white cards */
+  --surface-soft: #F6F5FC; /* pale lavender canvas behind cards, inside the frame */
+  --ink:          #14142B; /* headings, primary text - near-black navy */
+  --ink-soft:     #6E7191; /* secondary/muted text */
+  --line:         #ECEBF6; /* borders/dividers */
+
+  /* ---- Semantic accents ---- */
+  --success:    #22B573; /* green - progress rings, "Continue"-style CTAs, completed */
+  --success-bg: #E3F9EE;
+  --orange:     #F5A623; /* promo tile, medium priority */
+  --orange-bg:  #FFF3DE;
+  --pink:       #EC4FC4; /* promo tile, in-progress */
+  --pink-bg:    #FDE7F7;
+  --danger:     #F1483D; /* high priority / overdue / delete */
+  --danger-bg:  #FDEAE8;
+
+  /* ---- Shape ---- */
+  --radius:      16px;
+  --radius-lg:   24px;
+  --radius-pill: 999px;
+
+  /* ---- Shadow ---- */
+  --shadow:       0 10px 24px rgba(20, 20, 43, 0.07);
+  --shadow-frame: 0 24px 60px rgba(30, 20, 60, 0.28);
+
+  /* ---- Type ----
+     One friendly rounded sans-serif for everything - no serif,
+     no separate monospace. --font-mono is kept as a variable
+     (pointing to the same family) purely so any element still
+     using class="mono" from before doesn't break - it just
+     renders in the same font now, no visual regression. */
+  --font-display: "Plus Jakarta Sans", -apple-system, sans-serif;
+  --font-body:    "Plus Jakarta Sans", -apple-system, sans-serif;
+  --font-mono:    "Plus Jakarta Sans", -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--primary); /* the "frame" color shows through app-shell's padding */
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 800; /* bold, confident headings - matches the reference's "Hello, Arka" style */
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+
+/* ================================================================
+   2. BUTTONS — pill-shaped, bold
+   ================================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.btn:hover { transform: translateY(-1px); }
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow); }
+
+/* The reference's vivid green "Continue" pill - this is now the
+   app's main call-to-action color (Add Subject, Save, etc). */
+.btn-accent { background: var(--success); color: #fff; }
+.btn-accent:hover { box-shadow: var(--shadow); filter: brightness(1.05); }
+
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { background: var(--surface-soft); }
+
+.btn-sm { padding: 8px 16px; font-size: 0.8rem; }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn-block { width: 100%; justify-content: center; }
+
+
+/* ================================================================
+   3. APP SHELL — the "frame" layout
+   ================================================================ */
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  padding: 20px;
+  gap: 20px;
+  background: var(--primary);
+}
+
+.sidebar {
+  background: var(--primary);
+  color: #fff;
+  padding: 24px 16px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+}
+.sidebar .brand {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 10px;
+}
+.sidebar .brand .ring-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
+
+.nav-group { margin-bottom: 24px; }
+.nav-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 8px;
+  padding-left: 10px;
+  font-weight: 700;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-pill); /* pill highlight, matching the reference's active-icon treatment */
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 3px;
+}
+.nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.nav-link.active { background: #fff; color: var(--primary); font-weight: 700; }
+.nav-icon { width: 18px; text-align: center; }
+
+.main {
+  background: var(--surface-soft);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px 48px;
+  box-shadow: var(--shadow-frame);
+  min-width: 0; /* prevents grid blowout with long content */
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.topbar h1 { font-size: 1.7rem; }
+.topbar .subtitle { color: var(--ink-soft); font-size: 0.95rem; margin-top: 4px; font-weight: 500; }
+
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: none;
+  border-radius: var(--radius-pill); padding: 6px 16px 6px 6px;
+  box-shadow: var(--shadow);
+}
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.8rem;
+}
+
+
+/* ================================================================
+   4. CARDS — white, floating on the pale canvas
+   ================================================================ */
+.card {
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.card-grid { display: grid; gap: 18px; }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-2 { grid-template-columns: 2fr 1fr; }
+
+.stat-card .stat-label {
+  font-size: 0.78rem; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700;
+}
+.stat-card .stat-value {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 800;
+  margin-top: 6px;
+}
+.stat-card .stat-delta { font-size: 0.8rem; color: var(--success); margin-top: 4px; font-weight: 600; }
+
+.section-title {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-title h2 { font-size: 1.1rem; }
+.section-title .see-all { font-size: 0.82rem; color: var(--primary); font-weight: 700; }
+
+
+/* ================================================================
+   5. PROMO TILES — the two vivid colored CTA cards
+   ================================================================ */
+.promo-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  color: #fff;
+  display: block;
+}
+.promo-tile.orange { background: linear-gradient(135deg, #F5A623, #F0901A); }
+.promo-tile.pink   { background: linear-gradient(135deg, #EC4FC4, #D731AC); }
+.promo-tile .tile-icon {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+.promo-tile .tile-arrow {
+  position: absolute; top: 20px; right: 20px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+}
+.promo-tile h3 { font-size: 1.05rem; margin-bottom: 6px; font-weight: 800; }
+.promo-tile p { font-size: 0.85rem; opacity: 0.92; font-weight: 500; line-height: 1.4; }
+
+
+/* ================================================================
+   6. BADGES
+   ================================================================ */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.badge-high, .badge-overdue { background: var(--danger-bg); color: var(--danger); }
+.badge-medium { background: var(--orange-bg); color: var(--orange); }
+.badge-low { background: var(--surface-soft); color: var(--ink-soft); }
+.badge-pending { background: var(--surface-soft); color: var(--ink-soft); }
+.badge-in_progress { background: var(--pink-bg); color: var(--pink); }
+.badge-completed { background: var(--success-bg); color: var(--success); }
+
+
+/* ================================================================
+   7. DATA ROWS (Tasks/Sessions tables)
+   ================================================================ */
+.data-row {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.data-row:last-child { border-bottom: none; }
+.data-row .title { font-weight: 700; }
+.data-row .meta { color: var(--ink-soft); font-size: 0.8rem; }
+.data-head {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  padding: 0 6px 10px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--ink-soft);
+  border-bottom: 2px solid var(--line);
+}
+
+
+/* ================================================================
+   8. FORMS
+   ================================================================ */
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+.field .hint { font-size: 0.78rem; color: var(--ink-soft); margin-top: 5px; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-bg);
+}
+textarea { resize: vertical; min-height: 110px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.alert { padding: 13px 18px; border-radius: var(--radius); font-size: 0.88rem; margin-bottom: 18px; font-weight: 600; }
+.alert-error { background: var(--danger-bg); color: var(--danger); }
+.alert-success { background: var(--success-bg); color: var(--success); }
+
+
+/* ================================================================
+   9. AUTH PAGES (kept for compatibility, not currently used by
+      the Laravel app since Breeze's own views handle auth - but
+      restyled in case they're reused later)
+   ================================================================ */
+.auth-wrap { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.auth-side {
+  background: var(--primary); color: #fff; padding: 60px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+.auth-side .quote { font-family: var(--font-display); font-size: 1.5rem; max-width: 420px; line-height: 1.3; font-weight: 700; }
+.auth-form-side { display: flex; align-items: center; justify-content: center; padding: 40px; }
+.auth-box { width: 100%; max-width: 380px; }
+.auth-box h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.auth-box .sub { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 28px; }
+.auth-footer { font-size: 0.85rem; color: var(--ink-soft); margin-top: 18px; text-align: center; }
+
+
+/* ================================================================
+   10. FOCUS RING — green, matching the reference's course progress rings
+   ================================================================ */
+.focus-ring-wrap { position: relative; width: 160px; height: 160px; }
+.focus-ring-wrap svg { transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255, 255, 255, 0.15); stroke-width: 10; }
+.ring-progress {
+  fill: none; stroke: var(--success); stroke-width: 10; stroke-linecap: round;
+  stroke-dasharray: 440; stroke-dashoffset: 440;
+  animation: ring-fill 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.3s;
+}
+@keyframes ring-fill { to { stroke-dashoffset: 130; } }
+.ring-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-center .num { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; }
+.ring-center .label { font-size: 0.7rem; color: rgba(255, 255, 255, 0.7); text-transform: uppercase; font-weight: 600; }
+
+.ring-progress.dark { stroke: var(--success); }
+.ring-track.dark { stroke: var(--line); }
+.ring-center.dark .num { color: var(--ink); }
+.ring-center.dark .label { color: var(--ink-soft); }
+
+
+/* ================================================================
+   11. LANDING PAGE (kept for compatibility - not currently
+       rendered by the Laravel app)
+   ================================================================ */
+.nav-public { display: flex; justify-content: space-between; align-items: center; padding: 22px 48px; max-width: 1280px; margin: 0 auto; }
+.nav-public .brand { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+.nav-links { display: flex; gap: 28px; align-items: center; font-size: 0.9rem; }
+
+.hero { background: var(--primary); color: #fff; padding: 70px 48px 100px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.hero-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: center; }
+.hero .eyebrow { font-family: var(--font-body); font-size: 0.8rem; color: #fff; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px; font-weight: 700; }
+.hero h1 { font-size: 3rem; line-height: 1.08; margin-bottom: 20px; }
+.hero p.lead { font-size: 1.1rem; color: rgba(255, 255, 255, 0.8); max-width: 480px; margin-bottom: 32px; font-weight: 500; }
+.hero .cta-row { display: flex; gap: 14px; }
+
+.section { padding: 80px 48px; max-width: 1280px; margin: 0 auto; }
+.section-head { max-width: 560px; margin-bottom: 48px; }
+.section-head .eyebrow { font-size: 0.78rem; color: var(--success); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; font-weight: 700; }
+.section-head h2 { font-size: 2rem; }
+.section-head p { color: var(--ink-soft); margin-top: 12px; font-weight: 500; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.feature-card { padding: 26px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow); }
+.feature-card .icon { font-size: 1.5rem; margin-bottom: 14px; }
+.feature-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.feature-card p { color: var(--ink-soft); font-size: 0.9rem; font-weight: 500; }
+
+.flow-steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+.flow-step { text-align: left; }
+.flow-step .step-num { color: var(--success); font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; display: block; }
+.flow-step h4 { font-size: 0.92rem; margin-bottom: 6px; }
+.flow-step p { font-size: 0.82rem; color: var(--ink-soft); font-weight: 500; }
+
+.ai-panel { background: var(--primary); color: #fff; border-radius: var(--radius-lg); padding: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.ai-panel h2 { font-size: 1.8rem; margin-bottom: 14px; }
+.ai-panel p { color: rgba(255, 255, 255, 0.8); margin-bottom: 20px; font-weight: 500; }
+.ai-output-mock { background: rgba(255, 255, 255, 0.1); border-radius: var(--radius); padding: 20px; font-size: 0.85rem; }
+.ai-output-mock .tag { display: inline-block; font-size: 0.7rem; color: #fff; opacity: 0.85; margin-bottom: 8px; font-weight: 700; }
+
+.footer-cta { text-align: center; padding: 90px 48px; }
+.footer-cta h2 { font-size: 2.1rem; margin-bottom: 16px; }
+.footer-cta p { color: var(--ink-soft); margin-bottom: 28px; font-weight: 500; }
+footer.site-footer { padding: 28px 48px; text-align: center; color: var(--ink-soft); font-size: 0.85rem; font-weight: 500; }
+
+
+/* ================================================================
+   12. TOOLBAR / EMPTY STATE
+   ================================================================ */
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
+.toolbar input[type="search"] { max-width: 260px; }
+.toolbar select { width: auto; }
+.spacer { flex: 1; }
+
+.empty-state { text-align: center; padding: 60px 20px; color: var(--ink-soft); }
+.empty-state .icon { font-size: 2rem; margin-bottom: 10px; }
+.empty-state h3 { color: var(--ink); font-size: 1.05rem; margin-bottom: 6px; }
+
+
+/* ================================================================
+   13. MOBILE NAV TOGGLE + BACKDROP
+   ================================================================ */
+.mobile-nav-toggle {
+  display: none;
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 1100;
+  width: 46px; height: 46px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-frame);
+}
+.mobile-nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 43, 0.5);
+  z-index: 999;
+}
+.mobile-nav-backdrop.open { display: block; }
+
+
+/* ================================================================
+   14. RESPONSIVE
+   ================================================================ */
+@media (max-width: 980px) {
+  .app-shell { grid-template-columns: 1fr; padding: 12px; gap: 0; }
+
+  .mobile-nav-toggle { display: flex; align-items: center; justify-content: center; }
+
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 12px; left: 12px; bottom: 12px;
+    width: 240px;
+    z-index: 1000;
+    transform: translateX(calc(-100% - 24px));
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-frame);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .main { padding-top: 84px; border-radius: var(--radius); }
+
+  .hero-inner { grid-template-columns: 1fr; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .flow-steps { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+  .ai-panel { grid-template-columns: 1fr; }
+  .data-row, .data-head { grid-template-columns: 2fr 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .flow-steps { grid-template-columns: 1fr 1fr; }
+  .app-shell { padding: 8px; }
+  .main { padding: 76px 18px 32px; }
+  .hero h1 { font-size: 2.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-progress { animation: none; stroke-dashoffset: 130; }
+  html { scroll-behavior: auto; }
+}
